@@ -1,9 +1,9 @@
 'use strict';
 const URL_LP="https://gebeducacao.grupoeduardabispo.com.br/educacaoespecial/acompanhamento/";
-const MESSAGE='Acompanhamento educacional especializado com a professora Eduarda Bispo, licenciada em Educação Especial e professora bilíngue Português–Libras. Atendimento individualizado, extraescolar e domiciliar para crianças de 6 a 10 anos com TEA, TDAH, surdez e outras necessidades educacionais específicas. Experiência em inclusão e Libras desde 2011. Contato direto: (62) 98444-3855. Saiba mais: '+URL_LP;
+const MESSAGE='Acompanhamento educacional especializado com a professora Eduarda Bispo, licenciada em Educação Especial e professora bilíngue Português–Libras. Atendimento individualizado, extraescolar e domiciliar para crianças de 6 a 10 anos com TEA, TDAH, surdez e outras necessidades educacionais específicas. Experiência com Libras desde 2010. Contato direto: (62) 98444-3855. Saiba mais: '+URL_LP;
 const status=document.getElementById('status'),fallback=document.getElementById('fallback');
 const load=src=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src=src;});
-const assets=load('eduarda.jpg');
+const assets=load('eduarda.jpg?v=183');
 function crop(ctx,img,x,y,w,h){const s=Math.max(w/img.naturalWidth,h/img.naturalHeight),sw=w/s,sh=h/s,sx=(img.naturalWidth-sw)/2,sy=Math.max(0,(img.naturalHeight-sh)*.28);ctx.drawImage(img,sx,sy,sw,sh,x,y,w,h);}
 function art(canvas,photo,a4=false){const W=1080,H=a4?1527.66:1350;canvas.width=a4?2480:1080;canvas.height=a4?3508:1350;const c=canvas.getContext('2d');c.scale(canvas.width/W,canvas.height/H);
 const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h);};
@@ -13,7 +13,7 @@ rect(54,174,72,5,'#b58b45');txt('ACOMPANHAMENTO EDUCACIONAL',54,226,31,'#79591f'
 const top=420,ph=a4?640:550;rect(54,top,972,ph,'#e8ebdf');crop(c,photo,636,top,390,ph);rect(54,top,9,ph,'#b58b45');
 txt('CRIANÇAS DE 6 A 10 ANOS',84,top+55,29,'#79591f','Arial','700',520);txt('Autismo (TEA)',84,top+119,42,'#202920','Georgia');txt('TDAH',84,top+174,42,'#202920','Georgia');txt('Surdez',84,top+229,42,'#202920','Georgia');txt('Outras necessidades',84,top+284,36,'#202920','Georgia');txt('educacionais específicas',84,top+326,36,'#202920','Georgia',520);
 rect(84,top+358,500,2,'#b58b45');txt('Atendimento individualizado',84,top+405,29,'#505a51','Arial','700',515);txt('Extraescolar e domiciliar',84,top+447,29,'#505a51','Arial','400',515);txt('Formação em Libras e ABA no TEA',84,top+495,26,'#505a51','Arial','400',515);if(a4){txt('Acessibilidade, comunicação',84,top+550,28,'#505a51');txt('e autonomia na aprendizagem',84,top+587,28,'#505a51');}
-const y=top+ph+40;txt('Experiência em inclusão e Libras desde 2011.',54,y+12,31,'#202920','Arial','700');txt('Acompanhamento complementar ao trabalho da escola.',54,y+57,29,'#505a51');if(a4){txt('Planejamento individual e diálogo com a família.',54,y+101,27,'#505a51');txt('Atendimento conforme região e disponibilidade.',54,y+140,27,'#505a51');}
+const y=top+ph+40;txt('Experiência com Libras desde 2010.',54,y+12,31,'#202920','Arial','700');txt('Acompanhamento complementar ao trabalho da escola.',54,y+57,29,'#505a51');if(a4){txt('Planejamento individual e diálogo com a família.',54,y+101,27,'#505a51');txt('Atendimento conforme região e disponibilidade.',54,y+140,27,'#505a51');}
 const foot=H-178;rect(0,foot,W,178,'#202920');txt('CONTATO DIRETO COM A PROFESSORA',54,foot+42,23,'#e7c78b','Arial','700');txt('(62) 98444-3855',54,foot+106,57,'#fff','Arial','700');txt('Informações e agendamento pelo WhatsApp.',54,foot+150,27,'#fff');
 }
 function download(blob,name){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);}

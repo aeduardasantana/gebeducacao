@@ -40,7 +40,7 @@ def audit():
             require({"copy","png","pdf"}.issubset({a.get("id") for a in p.attrs("button")}), "Materiais de divulgação")
             require("Licenciada em Educação Especial" in html and "Professora bilíngue" in html and all(t in html for t in ("TEA","TDAH","surdez")), "Identidade e público prioritário")
             require("geb-educacao-logo" not in html and "GEB Educação" not in html, "Identidade exclusivamente pessoal")
-            require(any(a.get("src")=="eduarda.jpg" for a in p.attrs("img")), "Foto profissional")
+            require(any(urlsplit(a.get("src","")).path=="eduarda.jpg" for a in p.attrs("img")), "Foto profissional")
             require((path.parent/"eduarda.jpg").is_file(), "Arquivo da foto")
             js=(path.parent/"materiais.js").read_text(encoding="utf-8")
             require(all(t in js for t in ("pdfFromJPEG","image/png","navigator.clipboard","5562984443855")), "Exportações e compartilhamento")
