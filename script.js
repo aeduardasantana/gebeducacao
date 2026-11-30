@@ -15,16 +15,31 @@ const menuButton = document.querySelector('[data-menu-button]');
 const menu = document.querySelector('[data-menu]');
 
 if (menuButton && menu) {
-  menuButton.addEventListener('click', () => {
-    const isOpen = menu.classList.toggle('is-open');
-    menuButton.setAttribute('aria-expanded', String(isOpen));
+  const header = menu.closest('.site-header');
+  const compact = window.matchMedia('(max-width:1200px)');
+  function setMenu(open, returnFocus = false) {
+    menu.classList.toggle('is-open', open);
+    menuButton.setAttribute('aria-expanded', String(open));
+    if (returnFocus) menuButton.focus();
+  }
+  header?.classList.add('js-menu-ready');
+  menuButton.addEventListener('click', () => setMenu(!menu.classList.contains('is-open')));
+  menu.addEventListener('click', event => {
+    if (event.target.closest('a')) setMenu(false);
   });
-
-  menu.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => {
-      menu.classList.remove('is-open');
-      menuButton.setAttribute('aria-expanded', 'false');
-    });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.classList.contains('is-open')) setMenu(false, true);
+  });
+  document.addEventListener('click', event => {
+    if (header && !header.contains(event.target) && menu.classList.contains('is-open')) setMenu(false);
+  });
+  compact.addEventListener('change', () => setMenu(false));
+  const normalized = path => path.replace(/index\.html$/, '').replace(/\/$/, '') || '/';
+  const here = normalized(location.pathname);
+  [...menu.querySelectorAll('a:not(.nav-cta)')].forEach(link => {
+    const target = new URL(link.href, location.href);
+    if (target.origin === location.origin && normalized(target.pathname) === here) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
   });
 }
 
@@ -155,7 +170,7 @@ if (mainNav && !mainNav.querySelector('a[href*="catalogo/"]')) {
         <a class="brand brand-logo footer-brand-logo" href="/" aria-label="GEB Educação - início">
           <img src="/assets/geb-educacao-logo.webp" alt="GEB Educação">
         </a>
-        <p>Formação profissional, técnica e acadêmica para diferentes momentos da sua trajetória.</p>
+        <p>Formação profissional, técnica e acadêmica e acompanhamento em Educação Especial, para diferentes etapas da aprendizagem.</p>
         <a class="footer-back-top" href="#topo" data-footer-top>Voltar ao topo ↑</a>
       </div>
       <div>
@@ -174,19 +189,20 @@ if (mainNav && !mainNav.querySelector('a[href*="catalogo/"]')) {
         <a href="/educacaoespecial/">Educação Especial</a>
         <a href="/polo/">Unidade Trindade/GO</a>
         <a href="/sobre/">Sobre o GEB Educação</a>
+        <a href="/mapa-do-site/">Mapa do site</a>
       </div>
       <div>
         <p class="footer-title">Atendimento</p>
         <a href="https://wa.me/5562992053534" target="_blank" rel="noopener">(62) 99205-3534</a>
         <a href="mailto:educacao@grupoeduardabispo.com.br">educacao@grupoeduardabispo.com.br</a>
         <a href="https://www.instagram.com/educacaoeadbrasil/" target="_blank" rel="noopener">@educacaoeadbrasil ↗</a>
-        <a href="https://grupoeduardabispo.blogspot.com/" target="_blank" rel="noopener">Blog GEB ↗</a>
+        <a href="https://blog.grupoeduardabispo.com.br/" target="_blank" rel="noopener">Blog GEB ↗</a>
         <address><strong>Unidade Trindade/GO</strong>Av. Serra Morena, 254<br>Solar Embaúba — Trindade/GO</address>
       </div>
     </div>
     <div class="container footer-bottom">
       <span>© 2026 GEB Educação. Todos os direitos reservados.</span>
-      <span>Desenvolvido por <a href="https://compassrosesystems.com.br/" target="_blank" rel="noopener">Compass Rose Systems · GEB Tecnologia</a></span>
+      <span>Desenvolvido por <a href="https://gebtecnologia.grupoeduardabispo.com.br/" target="_blank" rel="noopener noreferrer">Compass Rose Systems · GEB Tecnologia</a></span>
     </div>
   `;
 
@@ -195,7 +211,7 @@ if (mainNav && !mainNav.querySelector('a[href*="catalogo/"]')) {
 
   footer.querySelector('[data-footer-top]')?.addEventListener('click', (event) => {
     event.preventDefault();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   });
 })();
 
@@ -214,7 +230,7 @@ if (mainNav && !mainNav.querySelector('a[href*="catalogo/"]')) {
       img.replaceWith(label);
     };
     img.addEventListener('error', fallback, {once:true});
-    if (img.complete && !img.naturalWidth) fallback();
+    img.src = '/assets/geb-educacao-logo.webp?v=20261130-4';
   });
 })();
 

@@ -176,6 +176,15 @@ html:has(.edu-special){scroll-behavior:smooth;scroll-padding-top:90px}
 
 .edu-special .es-hero{color:var(--ink)}.edu-special .es-wrap{min-width:0}.edu-special .es-hero-visual{min-width:0}
 .edu-special .es-breadcrumb{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-top:14px;padding-bottom:10px;color:var(--muted);font-size:.82rem}.edu-special .es-breadcrumb a{text-decoration:underline;text-underline-offset:3px}
+
+/* Refinamentos de legibilidade e impressão da página institucional. */
+.edu-special .es-hero-grid > *, .edu-special .es-section-head > *, .edu-special .es-faq-grid > *, .edu-special .es-institution-grid > * { min-width:0; }
+.edu-special .es-btn { text-align:center; white-space:normal; }
+.edu-special .es-panel-top { overflow-wrap:anywhere; }
+.edu-special .es-card,.edu-special .es-step { overflow-wrap:anywhere; }
+.edu-special .es-breadcrumb { line-height:1.5; }
+@media(max-width:560px){.edu-special .es-cards,.edu-special .es-steps{grid-template-columns:1fr}.edu-special .es-hero-copy h1{font-size:clamp(2.15rem,9vw,3.2rem)}.edu-special .es-panel-index{font-size:1.9rem}.edu-special .es-panel-bottom strong{font-size:1.4rem}.edu-special .es-steps{gap:24px}.edu-special .es-card{padding:22px}.edu-special .es-fact svg{width:32px;height:32px}}
+@media print{.edu-special .es-wrap{width:calc(100% - 24px)}.edu-special .es-btn{display:inline-flex!important;color:#20241f!important;border:1px solid #76551d;background:transparent!important}.edu-special details:not([open])>p{display:block!important}.edu-special .es-hero,.edu-special .es-section,.edu-special .es-closing{padding:18px 0}.edu-special .es-card{min-height:0}.edu-special .es-section-head{margin-bottom:18px}}
 </style>
 </head>
 <body>

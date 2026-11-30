@@ -44,6 +44,8 @@ jobs:
           if errors: sys.exit(1)
           print("Pre-deploy SEO checks passed")
           PY
+      - name: Auditar integração institucional
+        run: python3 scripts/auditar-site.py
       - name: Preparar Google Analytics com consentimento
         run: python3 scripts/injetar-ga4.py
       - name: FTP Deploy Locaweb
@@ -54,3 +56,6 @@ jobs:
           password: ${{ secrets.PASS }}
           localDir: "./"
           remoteDir: "./public_html/gebeducacao/"
+
+      - name: Verificar publicação em produção
+        run: python3 scripts/auditar-site.py --public
