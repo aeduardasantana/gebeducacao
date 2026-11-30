@@ -38,7 +38,7 @@ def audit():
             # Dedicated conversion page intentionally omits institutional navigation.
             require(any(a.get("href","").startswith("https://wa.me/5562984443855") for a in p.attrs("a")), "Contato particular")
             require({"copy","png","pdf"}.issubset({a.get("id") for a in p.attrs("button")}), "Materiais de divulgação")
-            require("Licenciada em Educação Especial" in html and "Professora bilíngue" in html and all(t in html for t in ("TEA","TDAH","surdez")), "Identidade e público prioritário")
+            require("Licenciada em Educação Especial" in html and "Fluente em Libras" in html and "Mundo Zuvá" in html and all(t in html for t in ("TEA","TDAH","surdez")), "Identidade e público prioritário")
             require("geb-educacao-logo" not in html and "GEB Educação" not in html, "Identidade exclusivamente pessoal")
             require(any(urlsplit(a.get("src","")).path=="eduarda.jpg" for a in p.attrs("img")), "Foto profissional")
             require((path.parent/"eduarda.jpg").is_file(), "Arquivo da foto")
