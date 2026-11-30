@@ -9,6 +9,7 @@ from urllib.request import Request, urlopen
 ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://gebeducacao.grupoeduardabispo.com.br"
 SPECIAL = BASE + "/educacaoespecial/"
+PRIVATE = SPECIAL + "acompanhamento/"
 NS = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 def require(ok, reason):
     if not ok: raise AssertionError(reason)
@@ -23,7 +24,7 @@ class Page(HTMLParser):
 def audit():
     xml=ET.parse(ROOT/"sitemap.xml")
     urls=[x.text for x in xml.findall(".//s:loc",NS)]
-    require(len(urls)==len(set(urls)) and SPECIAL in urls, "Sitemap inválido")
+    require(len(urls)==len(set(urls)) and SPECIAL in urls and PRIVATE in urls, "Sitemap inválido")
     require(all(u.startswith(BASE+"/") for u in urls), "Domínio incorreto")
     require("Allow: /" in (ROOT/"robots.txt").read_text(), "Robots")
     for url in urls:
@@ -33,8 +34,19 @@ def audit():
         require(len(p.attrs("h1"))==1, f"H1: {url}")
         require([a.get("href") for a in p.attrs("link") if a.get("rel")=="canonical"]==[url], f"Canonical: {url}")
         require(not any("noindex" in a.get("content","").lower() for a in p.attrs("meta") if a.get("name")=="robots"), f"Noindex: {url}")
-        require(any(urljoin(url,a.get("href",""))==SPECIAL for a in p.attrs("a")), f"Link Educação Especial: {url}")
-        require(any(a.get("data-menu-button") is None and "data-menu-button" in a for a in p.attrs("button")), f"Menu: {url}")
+        if url == PRIVATE:
+            # Dedicated conversion page intentionally omits institutional navigation.
+            require(any(a.get("href","").startswith("https://wa.me/5562984443855") for a in p.attrs("a")), "Contato particular")
+            require({"copy","png","pdf"}.issubset({a.get("id") for a in p.attrs("button")}), "Materiais de divulgação")
+            require("Licenciada em Educação Especial" in html and "Professora bilíngue" in html and all(t in html for t in ("TEA","TDAH","surdez")), "Identidade e público prioritário")
+            require("geb-educacao-logo" not in html and "GEB Educação" not in html, "Identidade exclusivamente pessoal")
+            require(any(a.get("src")=="eduarda.jpg" for a in p.attrs("img")), "Foto profissional")
+            require((path.parent/"eduarda.jpg").is_file(), "Arquivo da foto")
+            js=(path.parent/"materiais.js").read_text(encoding="utf-8")
+            require(all(t in js for t in ("pdfFromJPEG","image/png","navigator.clipboard","5562984443855")), "Exportações e compartilhamento")
+        else:
+            require(any(urljoin(url,a.get("href",""))==SPECIAL for a in p.attrs("a")), f"Link Educação Especial: {url}")
+            require(any("data-menu-button" in a for a in p.attrs("button")), f"Menu: {url}")
         for a in p.attrs("script"):
             src=a.get("src")
             if src:
@@ -46,14 +58,14 @@ def audit():
     lp=(ROOT/"educacaoespecial/index.html").read_text(encoding="utf-8")
     require(len(Page(lp).attrs("details"))==9, "FAQ")
     require("VLibras.Widget" in lp and "es-editorial-panel" in lp, "Acessibilidade ou painel visual ausente")
-    require("wa.me/5562992053534" in lp, "Contato Educação Especial")
+    require(any(urljoin(SPECIAL,a.get("href",""))==PRIVATE for a in Page(lp).attrs("a")), "Link da LP particular na página institucional")
     require("noindex" in (ROOT/"404.html").read_text(), "404 deve ficar sem indexação")
     logo=(ROOT/"assets/geb-educacao-logo.webp").read_bytes()
     require(logo[:4]==b"RIFF" and logo[8:12]==b"WEBP" and struct.unpack("<I",logo[4:8])[0]+8==len(logo),"Logo WebP incompleta")
     print(f"Auditoria local: {len(urls)} rotas, logo, scripts internos, FAQ, menu e SEO aprovados.")
 
 def public():
-    checks = {BASE+"/": "educacaoespecial/", SPECIAL: "es-editorial-panel", BASE+"/sitemap.xml":SPECIAL}
+    checks = {BASE+"/": "educacaoespecial/", SPECIAL: "es-editorial-panel", PRIVATE: "Licenciada em Educação Especial", BASE+"/sitemap.xml":PRIVATE, PRIVATE+"materiais.js": "pdfFromJPEG"}
     for url,marker in checks.items():
         last=None
         for _ in range(3):
@@ -68,6 +80,6 @@ def public():
     with urlopen(Request(BASE+"/assets/geb-educacao-logo.webp?v=20261130-4",headers={"User-Agent":"GEB-Site-Audit/1.0"}),timeout=15) as response:
         data=response.read()
         require(data[:4]==b"RIFF" and data[8:12]==b"WEBP" and struct.unpack("<I",data[4:8])[0]+8==len(data),"Logo pública inválida")
-    print("Auditoria pública: home, Educação Especial, sitemap e logo acessíveis.")
+    print("Auditoria pública: home, Educação Especial, LP particular, script de materiais, sitemap e logo acessíveis.")
 if __name__=="__main__":
     public() if "--public" in sys.argv else audit()
