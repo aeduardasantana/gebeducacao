@@ -104,7 +104,7 @@ const testing=params.get('homologacao')==='1';
 const active=form.dataset.captacao==='ativa';
 const canSubmit=active||testing;
 demo.hidden=active&&!testing;
-if(testing)demo.textContent='Homologação: utilize somente dados fictícios. Com a captação pausada, o servidor deve recusar o cadastro.';
+if(testing){demo.textContent='Homologação isolada: utilize somente dados fictícios. O cadastro será salvo exclusivamente na base de testes.';form.elements.formulario.value='geb-lp-teste-v1';}
 button.disabled=!canSubmit;
 const initialButton=button.innerHTML;
 let lastAttempt=null,submitting=false;
