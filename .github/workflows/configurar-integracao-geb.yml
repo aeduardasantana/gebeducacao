@@ -16,41 +16,90 @@ jobs:
           GEB_PROXY_SECRET: ${{ secrets.GEB_PROXY_SECRET }}
         run: |
           python3 - <<'PY'
-          import os, re, ssl, ftplib, io, secrets
+          import os, re, ssl, ftplib, io, secrets, json, time, hmac, hashlib, urllib.request, urllib.error, urllib.parse
           host=os.environ['FTP_HOST'].strip()
           key=os.environ['GEB_PROXY_SECRET']
           if not re.fullmatch(r'[A-Za-z0-9-]{64,256}',key):
               raise SystemExit('Configure GEB_PROXY_SECRET no GitHub antes de executar.')
           if not re.fullmatch(r'[A-Za-z0-9.-]+',host):
               raise SystemExit('HOST precisa ser o nome DNS do servidor FTPS.')
+          print('ETAPA 1 OK: secret presente e formato válido.')
+          payload=json.dumps({'action':'health'},separators=(',',':'))
+          ts=str(int(time.time()*1000))
+          envelope=json.dumps({'payload':payload,'timestamp':ts,'signature':hmac.new(key.encode(),(ts+'.'+payload).encode(),hashlib.sha256).hexdigest()}).encode()
+          class GoogleRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, req, fp, code, msg, headers, newurl):
+                  url=urllib.parse.urlsplit(newurl)
+                  if code not in (301,302,303) or url.scheme!='https' or url.netloc!='script.googleusercontent.com':
+                      raise RuntimeError('redirect')
+                  return urllib.request.Request(newurl,method='GET')
+          try:
+              opener=urllib.request.build_opener(GoogleRedirect())
+              req=urllib.request.Request('https://script.google.com/macros/s/AKfycby_LcmRiab_MX_Ck9VPeWHuXWgjRJnf5MN2sNHYkU6C_3VgV7uy53chhp9DDVggyzqmJg/exec',data=envelope,headers={'Content-Type':'application/json'})
+              with opener.open(req,timeout=40) as response:
+                  health=json.loads(response.read(65536))
+              if health.get('ok') is not True:
+                  raise SystemExit('ETAPA 2 FALHOU: Apps Script não autorizou a assinatura ou retornou erro. Confira se o secret contém o valor integral da propriedade do script.')
+              print('ETAPA 2 OK: Apps Script autenticado; captação '+('ATIVA' if health.get('ready') else 'PAUSADA')+'.')
+              if health.get('ready') is True:
+                  raise SystemExit('Pause a captação antes da configuração.')
+          except SystemExit: raise
+          except Exception as e:
+              raise SystemExit('ETAPA 2 FALHOU: comunicação HTTPS com Apps Script ('+type(e).__name__+').') from None
           temp='proxy.key.tmp-'+secrets.token_hex(8)
+          stage='3 - Conexão FTPS e certificado TLS'
           ftp=None
           try:
               ftp=ftplib.FTP_TLS(context=ssl.create_default_context(),timeout=30)
               ftp.connect(host,21)
+              print('ETAPA 3 OK: conexão estabelecida.')
+              stage='4 - Autenticação FTPS e proteção TLS'
               ftp.login(os.environ['FTP_USER'],os.environ['FTP_PASS'])
               ftp.prot_p()
+              print('ETAPA 4 OK: sessão FTPS autenticada e canal de dados protegido.')
+              stage='5 - Verificação do diretório pai de public_html'
               home=ftp.pwd()
               ftp.cwd('public_html')
               ftp.cwd(home)
+              print('ETAPA 5 OK: diretório pai localizado.')
+              stage='6 - Criação e proteção dos diretórios privados'
               for name in ('.geb-educacao','oportunidades'):
                   try: ftp.mkd(name)
                   except ftplib.error_perm: pass
                   ftp.cwd(name)
                   ftp.sendcmd('SITE CHMOD 700 '+ftp.pwd())
+              print('ETAPA 6 OK: diretórios privados protegidos.')
+              stage='7 - Transferência protegida da chave'
               try:
                   ftp.storbinary('STOR '+temp,io.BytesIO(key.encode('ascii')))
                   ftp.sendcmd('SITE CHMOD 600 '+temp)
                   ftp.rename(temp,'proxy.key')
+                  buf=io.BytesIO()
+                  ftp.retrbinary('RETR proxy.key',buf.write)
+                  if not hmac.compare_digest(buf.getvalue(),key.encode('ascii')): raise RuntimeError('verificacao')
               except Exception:
                   try: ftp.delete(temp)
                   except Exception: pass
                   raise
               print('Chave instalada em diretório privado; nenhum dado pessoal foi transferido.')
-          except Exception:
-              raise SystemExit('Configuração não concluída. Verifique suporte FTPS, permissões e diretório inicial da hospedagem; nenhum fallback FTP sem TLS foi utilizado.') from None
+          except Exception as e:
+              code=re.match(r'^[45][0-9]{2}',str(e)) if isinstance(e,ftplib.Error) else None
+              raise SystemExit('FALHA NA ETAPA '+stage+' | '+type(e).__name__+(' | FTP '+code.group(0) if code else '')+'. Nenhum fallback sem TLS foi utilizado.') from None
           finally:
               if ftp:
                   try: ftp.quit()
                   except Exception: ftp.close()
+          PY
+      - name: Verificar comunicação do site com Apps Script
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request
+          try:
+              with urllib.request.urlopen('https://gebeducacao.grupoeduardabispo.com.br/bolsas/oportunidades/cadastro.php',timeout=45) as response:
+                  result=json.loads(response.read(65536))
+              if result.get('ok') is not True or result.get('ready') is not False:
+                  raise RuntimeError('health')
+              print('ETAPA 8 OK: LP conectada ao Apps Script; captação pausada.')
+          except Exception as e:
+              raise SystemExit('ETAPA 8 FALHOU: endpoint PHP não confirmou comunicação autenticada ('+type(e).__name__+').') from None
           PY
