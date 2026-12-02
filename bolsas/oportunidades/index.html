@@ -104,13 +104,14 @@ const testing=params.get('homologacao')==='1';
 const active=form.dataset.captacao==='ativa';
 const canSubmit=active||testing;
 demo.hidden=active&&!testing;
-if(testing){demo.textContent='Homologação isolada: utilize somente dados fictícios. O cadastro será salvo exclusivamente na base de testes.';form.elements.formulario.value='geb-lp-teste-v1';}
+if(testing){demo.textContent='Homologação isolada: os dados fictícios já estão preenchidos. Escolha a formação e marque o aceite para testar.';form.elements.formulario.value='geb-lp-teste-v1';form.elements.nome.value='Pessoa Fictícia';form.elements.nome.readOnly=true;input.value='(99) 99999-9999';input.readOnly=true;}
 button.disabled=!canSubmit;
 const initialButton=button.innerHTML;
 let lastAttempt=null,submitting=false;
 const say=(s,error=false)=>{status.textContent=s;status.dataset.error=String(error);};
 input.addEventListener('input',()=>{let d=input.value.replace(/\D/g,'');if(d.length===13&&d.startsWith('55'))d=d.slice(2);d=d.slice(0,11);input.value=d.length<3?d:d.length<8?'('+d.slice(0,2)+') '+d.slice(2):'('+d.slice(0,2)+') '+d.slice(2,-4)+'-'+d.slice(-4);});
 for(const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'])form.elements[key].value=(params.get(key)||'').slice(0,200);
+if(testing)form.elements.utm_source.value='teste';
 function newRequestId(){const b=new Uint8Array(16);crypto.getRandomValues(b);return Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');}
 window.addEventListener('pageshow',()=>{submitting=false;button.disabled=!canSubmit;button.innerHTML=initialButton;});
 form.addEventListener('submit',e=>{
