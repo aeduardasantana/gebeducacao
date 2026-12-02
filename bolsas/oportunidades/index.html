@@ -98,6 +98,8 @@ fetch(endpoint,{method:'GET',cache:'no-store',credentials:'same-origin'})
 const input=form.elements.whatsapp;
 input.addEventListener('input',()=>{let d=input.value.replace(/\D/g,'');if(d.length===13&&d.startsWith('55'))d=d.slice(2);d=d.slice(0,11);input.value=d.length<3?d:d.length<8?'('+d.slice(0,2)+') '+d.slice(2):'('+d.slice(0,2)+') '+d.slice(2,-4)+'-'+d.slice(-4);});
 const say=(s,error=false)=>{status.textContent=s;status.dataset.error=String(error);};
+let lastAttempt=null;
+function newRequestId(){const b=new Uint8Array(16);crypto.getRandomValues(b);return Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');}
 form.addEventListener('submit',async e=>{
 e.preventDefault();
 let numero=input.value.replace(/\D/g,'');
@@ -110,7 +112,11 @@ button.disabled=true;button.textContent='Salvando cadastro…';say('');
 const source={};const params=new URLSearchParams(location.search);
 for(const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term']){if(params.has(key))source[key]=params.get(key).slice(0,200);}
 try{
-const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nome,whatsapp:'55'+numero,nivel,aceite:true,versaoAviso:'2026-12-02-v1',origem:source})});
+const payload={nome,whatsapp:'55'+numero,nivel,aceite:form.elements.aceite.checked,versaoAviso:'2026-12-02-v1',origem:source};
+const fingerprint=JSON.stringify(payload);
+if(!lastAttempt||lastAttempt.fingerprint!==fingerprint)lastAttempt={fingerprint,id:newRequestId()};
+payload.requestId=lastAttempt.id;
+const response=await fetch(endpoint,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
 if(!response.ok)throw new Error('request');
 const result=await response.json();
 if(result.ok!==true||typeof result.groupUrl!=='string')throw new Error('save');
