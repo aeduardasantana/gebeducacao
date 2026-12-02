@@ -1,0 +1,40 @@
+name: Homologar captação GEB (dados fictícios)
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/homologar-captacao-geb.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Teste HTTP isolado da implantação 1.0.3
+        run: |
+          python3 - <<'PY'
+          import urllib.request, urllib.parse, urllib.error, uuid, time, json
+          endpoint='https://script.google.com/macros/s/AKfycbzDRNN5kJ1plE3v_4gDyNmgF5GUeC-8ovipMDOLGOYP3CBB-pDAgttbDWyXy5vu8l5N/exec'
+          with urllib.request.urlopen(endpoint, timeout=20) as r:
+              result=json.loads(r.read(65536))
+          if result.get('version')!='1.0.3': raise SystemExit('Versão pública divergente')
+          print('GET OK: versão 1.0.3')
+          params={'formulario':'geb-lp-teste-v1','nome':'Pessoa Fictícia','whatsapp':'(99) 99999-9999','nivel':'graduacao','aceite':'sim','versaoAviso':'2026-12-02-v1','requestId':uuid.uuid4().hex,'website':'','utm_source':'teste','utm_medium':'','utm_campaign':'','utm_content':'','utm_term':''}
+          data=urllib.parse.urlencode(params).encode()
+          start=time.monotonic()
+          try:
+              req=urllib.request.Request(endpoint,data=data,headers={'Content-Type':'application/x-www-form-urlencoded'})
+              with urllib.request.urlopen(req,timeout=30) as r:
+                  body=r.read(262144).decode('utf-8','replace')
+                  print('HTTP',r.status,'duração em segundos',round(time.monotonic()-start,2))
+              if 'Homologação aprovada!' not in body:
+                  import re
+                  code=re.search(r'Referência: ([A-Z_]+)',body)
+                  raise SystemExit('POST não confirmou homologação. Referência: '+(code.group(1) if code else 'SEM_REFERENCIA'))
+              print('POST OK: resposta de homologação isolada.')
+          except urllib.error.HTTPError as e:
+              raise SystemExit('POST falhou: HTTP '+str(e.code)) from None
+          except Exception as e:
+              raise SystemExit('POST falhou: '+type(e).__name__) from None
+          PY
