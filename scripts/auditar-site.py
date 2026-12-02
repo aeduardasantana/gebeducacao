@@ -40,6 +40,7 @@ def audit():
             require({"copy","png","pdf"}.issubset({a.get("id") for a in p.attrs("button")}), "Materiais de divulgação")
             require("Licenciada em Educação Especial" in html and "Fluente em Libras" in html and "Mundo Zuvá" in html and all(t in html for t in ("TEA","TDAH","surdez")), "Identidade e público prioritário")
             require("geb-educacao-logo" not in html and "GEB Educação" not in html, "Identidade exclusivamente pessoal")
+            require(all(marker in html for marker in (".hero{padding:40px 0 48px", "gap:clamp(32px,6vw,85px);align-items:start}", ".portrait img{width:100%;height:auto;aspect-ratio:4/4.2;", ".hero{padding:28px 0 38px}")), "Layout compacto da abertura")
             require(any(urlsplit(a.get("src","")).path=="eduarda.jpg" for a in p.attrs("img")), "Foto profissional")
             require((path.parent/"eduarda.jpg").is_file(), "Arquivo da foto")
             js=(path.parent/"materiais.js").read_text(encoding="utf-8")
@@ -65,7 +66,7 @@ def audit():
     print(f"Auditoria local: {len(urls)} rotas, logo, scripts internos, FAQ, menu e SEO aprovados.")
 
 def public():
-    checks = {BASE+"/": "educacaoespecial/", SPECIAL: "es-editorial-panel", PRIVATE: "Licenciada em Educação Especial", BASE+"/sitemap.xml":PRIVATE, PRIVATE+"materiais.js": "pdfFromJPEG"}
+    checks = {BASE+"/": "educacaoespecial/", SPECIAL: "es-editorial-panel", PRIVATE: "gap:clamp(32px,6vw,85px);align-items:start}", BASE+"/sitemap.xml":PRIVATE, PRIVATE+"materiais.js": "pdfFromJPEG"}
     for url,marker in checks.items():
         last=None
         for _ in range(3):
