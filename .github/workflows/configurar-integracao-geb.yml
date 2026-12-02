@@ -1,0 +1,56 @@
+name: Configurar integração privada GEB
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  configurar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Transferir chave por FTPS para diretório fora de public_html
+        env:
+          FTP_HOST: ${{ secrets.HOST }}
+          FTP_USER: ${{ secrets.USER }}
+          FTP_PASS: ${{ secrets.PASS }}
+          GEB_PROXY_SECRET: ${{ secrets.GEB_PROXY_SECRET }}
+        run: |
+          python3 - <<'PY'
+          import os, re, ssl, ftplib, io, secrets
+          host=os.environ['FTP_HOST'].strip()
+          key=os.environ['GEB_PROXY_SECRET']
+          if not re.fullmatch(r'[A-Za-z0-9-]{64,256}',key):
+              raise SystemExit('Configure GEB_PROXY_SECRET no GitHub antes de executar.')
+          if not re.fullmatch(r'[A-Za-z0-9.-]+',host):
+              raise SystemExit('HOST precisa ser o nome DNS do servidor FTPS.')
+          temp='proxy.key.tmp-'+secrets.token_hex(8)
+          ftp=None
+          try:
+              ftp=ftplib.FTP_TLS(context=ssl.create_default_context(),timeout=30)
+              ftp.connect(host,21)
+              ftp.login(os.environ['FTP_USER'],os.environ['FTP_PASS'])
+              ftp.prot_p()
+              home=ftp.pwd()
+              ftp.cwd('public_html')
+              ftp.cwd(home)
+              for name in ('.geb-educacao','oportunidades'):
+                  try: ftp.mkd(name)
+                  except ftplib.error_perm: pass
+                  ftp.cwd(name)
+                  ftp.sendcmd('SITE CHMOD 700 '+ftp.pwd())
+              try:
+                  ftp.storbinary('STOR '+temp,io.BytesIO(key.encode('ascii')))
+                  ftp.sendcmd('SITE CHMOD 600 '+temp)
+                  ftp.rename(temp,'proxy.key')
+              except Exception:
+                  try: ftp.delete(temp)
+                  except Exception: pass
+                  raise
+              print('Chave instalada em diretório privado; nenhum dado pessoal foi transferido.')
+          except Exception:
+              raise SystemExit('Configuração não concluída. Verifique suporte FTPS, permissões e diretório inicial da hospedagem; nenhum fallback FTP sem TLS foi utilizado.') from None
+          finally:
+              if ftp:
+                  try: ftp.quit()
+                  except Exception: ftp.close()
+          PY
