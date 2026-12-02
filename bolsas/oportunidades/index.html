@@ -55,10 +55,10 @@ body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:col
 <div class="lp-benefits"><span>Participação gratuita</span><span>Sem obrigação de matrícula</span><span>Ofertas por tipo de formação</span></div>
 </section>
 <section class="lp-form" aria-labelledby="form-title">
-<div id="demo" class="lp-demo">Prévia da campanha: o cadastro ainda não está ativo. Não informe dados reais.</div>
+<div id="demo" class="lp-demo">Cadastro temporariamente indisponível. Não informe dados reais até a liberação do acesso.</div>
 <h2 id="form-title">Quero receber oportunidades</h2>
 <p class="lp-sub">Preencha seus dados e acesse o grupo da formação que mais interessa a você.</p>
-<form id="lead" data-endpoint="">
+<form id="lead" data-endpoint="./cadastro.php">
 <label for="nome">Seu nome</label>
 <input id="nome" name="nome" autocomplete="name" placeholder="Como podemos chamar você?" minlength="2" maxlength="100" required>
 <label for="whatsapp">Seu WhatsApp com DDD</label>
@@ -82,7 +82,7 @@ body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:col
 <a id="join" class="lp-cta" hidden rel="noopener noreferrer">Abrir meu grupo no WhatsApp</a>
 <p class="lp-note">Cadastro gratuito. Você pode sair do grupo quando desejar.</p>
 </form>
-<details class="lp-privacy" id="privacidade"><summary>Aviso de privacidade</summary><p>O GEB Educação pretende utilizar seu nome, WhatsApp e interesse educacional para registrar sua solicitação e encaminhar você ao grupo correspondente. Ao ingressar em um grupo do WhatsApp, seu número poderá ficar visível aos participantes, de acordo com as configurações da plataforma. Você poderá solicitar informações ou exclusão dos dados de cadastro pelo <a href="../../contato/">canal oficial de atendimento</a>. O aviso definitivo deverá ser validado antes da publicação.</p></details>
+<details class="lp-privacy" id="privacidade"><summary>Aviso de privacidade</summary><p>O GEB Educação utiliza seu nome, WhatsApp e interesse educacional para registrar sua solicitação e encaminhar você ao grupo correspondente. Ao ingressar em um grupo do WhatsApp, seu número poderá ficar visível aos participantes, de acordo com as configurações da plataforma. Você poderá solicitar informações ou exclusão dos dados de cadastro pelo <a href="../../contato/">canal oficial de atendimento</a>.</p></details>
 </section>
 </main>
 <footer class="lp-footer">GEB Educação · Bolsas e descontos sujeitos à disponibilidade e às condições das instituições ofertantes. O cadastro não garante concessão de bolsa.</footer>
@@ -90,7 +90,11 @@ body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:col
 (() => {
 const form=document.getElementById('lead'), status=document.getElementById('status'), join=document.getElementById('join'), button=form.querySelector('button'), demo=document.getElementById('demo');
 const endpoint=form.dataset.endpoint.trim();
-demo.hidden=Boolean(endpoint);
+let ready=false;
+button.disabled=true;
+fetch(endpoint,{method:'GET',cache:'no-store',credentials:'same-origin'})
+.then(async response=>{if(!response.ok)throw new Error('offline');const data=await response.json();if(data.ready!==true)throw new Error('offline');ready=true;demo.hidden=true;button.disabled=false;})
+.catch(()=>{ready=false;demo.hidden=false;button.disabled=true;});
 const input=form.elements.whatsapp;
 input.addEventListener('input',()=>{let d=input.value.replace(/\D/g,'');if(d.length===13&&d.startsWith('55'))d=d.slice(2);d=d.slice(0,11);input.value=d.length<3?d:d.length<8?'('+d.slice(0,2)+') '+d.slice(2):'('+d.slice(0,2)+') '+d.slice(2,-4)+'-'+d.slice(-4);});
 const say=(s,error=false)=>{status.textContent=s;status.dataset.error=String(error);};
@@ -101,7 +105,7 @@ if(numero.length===13&&numero.startsWith('55'))numero=numero.slice(2);
 const nome=form.elements.nome.value.trim(),nivel=form.elements.nivel.value;
 if(nome.length<2){say('Informe seu nome.',true);form.elements.nome.focus();return;}
 if(!/^[1-9][0-9]9[0-9]{8}$/.test(numero)){say('Informe um celular com DDD e nove dígitos.',true);input.focus();return;}
-if(!endpoint){say('Prévia validada. Nenhum dado foi enviado ou salvo e nenhum grupo está vinculado.',false);return;}
+if(!ready){say('Cadastro indisponível no momento. Nenhum dado foi enviado.',true);return;}
 button.disabled=true;button.textContent='Salvando cadastro…';say('');
 const source={};const params=new URLSearchParams(location.search);
 for(const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term']){if(params.has(key))source[key]=params.get(key).slice(0,200);}
