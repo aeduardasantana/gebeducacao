@@ -55,10 +55,20 @@ body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:col
 <div class="lp-benefits"><span>Participação gratuita</span><span>Sem obrigação de matrícula</span><span>Ofertas por tipo de formação</span></div>
 </section>
 <section class="lp-form" aria-labelledby="form-title">
-<div id="demo" class="lp-demo">Cadastro temporariamente indisponível. Não informe dados reais até a liberação do acesso.</div>
+<div id="demo" class="lp-demo">Cadastro em homologação. Não informe dados reais até a liberação da campanha.</div>
 <h2 id="form-title">Quero receber oportunidades</h2>
 <p class="lp-sub">Preencha seus dados e acesse o grupo da formação que mais interessa a você.</p>
-<form id="lead" data-endpoint="./cadastro.php">
+<form id="lead" action="https://script.google.com/macros/s/AKfycby_LcmRiab_MX_Ck9VPeWHuXWgjRJnf5MN2sNHYkU6C_3VgV7uy53chhp9DDVggyzqmJg/exec" method="post" enctype="application/x-www-form-urlencoded" target="_self" data-captacao="pausada">
+<input type="hidden" name="formulario" value="geb-lp-v1">
+<input type="hidden" name="versaoAviso" value="2026-12-02-v1">
+<input type="hidden" name="requestId" value="">
+<input type="hidden" name="utm_source" value="">
+<input type="hidden" name="utm_medium" value="">
+<input type="hidden" name="utm_campaign" value="">
+<input type="hidden" name="utm_content" value="">
+<input type="hidden" name="utm_term" value="">
+<div hidden aria-hidden="true"><label>Não preencha este campo<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+<noscript>Ative o JavaScript para preencher e enviar o cadastro.</noscript>
 <label for="nome">Seu nome</label>
 <input id="nome" name="nome" autocomplete="name" placeholder="Como podemos chamar você?" minlength="2" maxlength="100" required>
 <label for="whatsapp">Seu WhatsApp com DDD</label>
@@ -76,10 +86,10 @@ body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:col
 <option value="doutorado">Doutorado</option>
 <option value="pos-doutorado">Pós-doutorado</option>
 </select>
-<label class="lp-choice"><input type="checkbox" name="aceite" required> <span>Quero acompanhar oportunidades educacionais pelo WhatsApp e li o aviso de privacidade abaixo.</span></label>
-<button class="lp-cta" type="submit"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.5L4 20.4l1.2-3.8A8.5 8.5 0 1 1 20.5 11.7Z"/><path d="M9 8c-.7 0-1 .6-1 1.3 0 2.4 3.6 5.9 6 5.9.8 0 1.4-.5 1.4-1.2l-2-1.2-.9.8a7 7 0 0 1-2.7-2.8l.7-.8L9 8Z"/></svg> Entrar no grupo de oportunidades</button>
+<label class="lp-choice"><input type="checkbox" name="aceite" value="sim" required> <span>Quero acompanhar oportunidades educacionais pelo WhatsApp e li o aviso de privacidade abaixo.</span></label>
+<button class="lp-cta" type="submit" disabled><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20.5 11.7a8.5 8.5 0 0 1-12.6 7.5L4 20.4l1.2-3.8A8.5 8.5 0 1 1 20.5 11.7Z"/><path d="M9 8c-.7 0-1 .6-1 1.3 0 2.4 3.6 5.9 6 5.9.8 0 1.4-.5 1.4-1.2l-2-1.2-.9.8a7 7 0 0 1-2.7-2.8l.7-.8L9 8Z"/></svg> Entrar no grupo de oportunidades</button>
 <p id="status" class="lp-status" role="status" aria-live="polite"></p>
-<a id="join" class="lp-cta" hidden rel="noopener noreferrer">Abrir meu grupo no WhatsApp</a>
+
 <p class="lp-note">Cadastro gratuito. Você pode sair do grupo quando desejar.</p>
 </form>
 <details class="lp-privacy" id="privacidade"><summary>Aviso de privacidade</summary><p>O GEB Educação utiliza seu nome, WhatsApp e interesse educacional para registrar sua solicitação e encaminhar você ao grupo correspondente. Ao ingressar em um grupo do WhatsApp, seu número poderá ficar visível aos participantes, de acordo com as configurações da plataforma. Você poderá solicitar informações ou exclusão dos dados de cadastro pelo <a href="../../contato/">canal oficial de atendimento</a>.</p></details>
@@ -88,44 +98,35 @@ body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:col
 <footer class="lp-footer">GEB Educação · Bolsas e descontos sujeitos à disponibilidade e às condições das instituições ofertantes. O cadastro não garante concessão de bolsa.</footer>
 <script>
 (() => {
-const form=document.getElementById('lead'), status=document.getElementById('status'), join=document.getElementById('join'), button=form.querySelector('button'), demo=document.getElementById('demo');
-const endpoint=form.dataset.endpoint.trim();
-let ready=false;
-button.disabled=true;
-fetch(endpoint,{method:'GET',cache:'no-store',credentials:'same-origin'})
-.then(async response=>{if(!response.ok)throw new Error('offline');const data=await response.json();if(data.ready!==true)throw new Error('offline');ready=true;demo.hidden=true;button.disabled=false;})
-.catch(()=>{ready=false;demo.hidden=false;button.disabled=true;});
-const input=form.elements.whatsapp;
-input.addEventListener('input',()=>{let d=input.value.replace(/\D/g,'');if(d.length===13&&d.startsWith('55'))d=d.slice(2);d=d.slice(0,11);input.value=d.length<3?d:d.length<8?'('+d.slice(0,2)+') '+d.slice(2):'('+d.slice(0,2)+') '+d.slice(2,-4)+'-'+d.slice(-4);});
+const form=document.getElementById('lead'),status=document.getElementById('status'),button=form.querySelector('button'),demo=document.getElementById('demo'),input=form.elements.whatsapp;
+const params=new URLSearchParams(location.search);
+const testing=params.get('homologacao')==='1';
+const active=form.dataset.captacao==='ativa';
+const canSubmit=active||testing;
+demo.hidden=active&&!testing;
+if(testing)demo.textContent='Homologação: utilize somente dados fictícios. Com a captação pausada, o servidor deve recusar o cadastro.';
+button.disabled=!canSubmit;
+const initialButton=button.innerHTML;
+let lastAttempt=null,submitting=false;
 const say=(s,error=false)=>{status.textContent=s;status.dataset.error=String(error);};
-let lastAttempt=null;
+input.addEventListener('input',()=>{let d=input.value.replace(/\D/g,'');if(d.length===13&&d.startsWith('55'))d=d.slice(2);d=d.slice(0,11);input.value=d.length<3?d:d.length<8?'('+d.slice(0,2)+') '+d.slice(2):'('+d.slice(0,2)+') '+d.slice(2,-4)+'-'+d.slice(-4);});
+for(const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'])form.elements[key].value=(params.get(key)||'').slice(0,200);
 function newRequestId(){const b=new Uint8Array(16);crypto.getRandomValues(b);return Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');}
-form.addEventListener('submit',async e=>{
-e.preventDefault();
-let numero=input.value.replace(/\D/g,'');
-if(numero.length===13&&numero.startsWith('55'))numero=numero.slice(2);
-const nome=form.elements.nome.value.trim(),nivel=form.elements.nivel.value;
-if(nome.length<2){say('Informe seu nome.',true);form.elements.nome.focus();return;}
-if(!/^[1-9][0-9]9[0-9]{8}$/.test(numero)){say('Informe um celular com DDD e nove dígitos.',true);input.focus();return;}
-if(!ready){say('Cadastro indisponível no momento. Nenhum dado foi enviado.',true);return;}
-button.disabled=true;button.textContent='Salvando cadastro…';say('');
-const source={};const params=new URLSearchParams(location.search);
-for(const key of ['utm_source','utm_medium','utm_campaign','utm_content','utm_term']){if(params.has(key))source[key]=params.get(key).slice(0,200);}
+window.addEventListener('pageshow',()=>{submitting=false;button.disabled=!canSubmit;button.innerHTML=initialButton;});
+form.addEventListener('submit',e=>{
+if(!canSubmit||submitting){e.preventDefault();return;}
+const nome=form.elements.nome.value.trim(),numero=input.value.replace(/\D/g,'');
+if(nome.length<2||!/[\p{L}]/u.test(nome)){e.preventDefault();say('Informe seu nome.',true);form.elements.nome.focus();return;}
+if(!/^(?:55)?[1-9][0-9]9[0-9]{8}$/.test(numero)){e.preventDefault();say('Informe um celular com DDD e nove dígitos.',true);input.focus();return;}
+if(!form.elements.aceite.checked){e.preventDefault();say('Confirme o aviso de privacidade.',true);return;}
+if(testing&&(nome!=='Pessoa Fictícia'||numero!=='99999999999')){e.preventDefault();say('Na homologação, use Pessoa Fictícia e (99) 99999-9999.',true);return;}
 try{
-const payload={nome,whatsapp:'55'+numero,nivel,aceite:form.elements.aceite.checked,versaoAviso:'2026-12-02-v1',origem:source};
-const fingerprint=JSON.stringify(payload);
+const fingerprint=JSON.stringify([nome,numero,form.elements.nivel.value]);
 if(!lastAttempt||lastAttempt.fingerprint!==fingerprint)lastAttempt={fingerprint,id:newRequestId()};
-payload.requestId=lastAttempt.id;
-const response=await fetch(endpoint,{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
-if(!response.ok)throw new Error('request');
-const result=await response.json();
-if(result.ok!==true||typeof result.groupUrl!=='string')throw new Error('save');
-const target=new URL(result.groupUrl);
-if(target.protocol!=='https:'||target.hostname!=='chat.whatsapp.com'||!/^\/[A-Za-z0-9_-]+\/?$/.test(target.pathname)||target.username||target.password||target.port)throw new Error('link');
-say('Cadastro confirmado. Abra o WhatsApp para entrar no grupo.');
-join.href=target.href;join.hidden=false;button.hidden=true;
-window.location.assign(target.href);
-}catch(err){say('Não foi possível confirmar seu cadastro ou liberar o acesso. Tente novamente.',true);button.disabled=false;button.textContent='Entrar no grupo de oportunidades';}
+form.elements.requestId.value=lastAttempt.id;
+}catch(err){e.preventDefault();say('Não foi possível preparar o envio. Atualize a página e tente novamente.',true);return;}
+submitting=true;button.disabled=true;button.textContent='Salvando cadastro…';say('Aguarde a confirmação do cadastro.');
+// POST nativo para o Apps Script; a resposta HTML confirma a gravação antes de liberar o grupo.
 });
 })();
 </script>
