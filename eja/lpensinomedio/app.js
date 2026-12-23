@@ -46,7 +46,9 @@ document.querySelectorAll('.audio-trigger').forEach(function (button) {
     currentPanel = panel;
     button.setAttribute('aria-expanded','true');
     if ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) {
-      const spokenText = text.textContent.replace(/\bEJA\b/gi, 'Eja, Educação de Jovens e Adultos');
+      const spokenText = text.textContent
+        .replace(/\bEJA\b/gi, 'Eja, Educação de Jovens e Adultos')
+        .replace(/\bGEB\b/gi, 'Geb');
       const speech = new SpeechSynthesisUtterance(spokenText);
       speech.lang = 'pt-BR';
       speech.rate = 0.9;
