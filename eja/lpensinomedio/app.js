@@ -1,10 +1,3 @@
-document.querySelectorAll('[data-buy]').forEach(function (link) {
-  link.addEventListener('click', function () {
-    window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({event:'eja_checkout_click', offer:'nexus_eja_ensino_medio', placement:link.dataset.buy});
-  });
-});
-
 const explanations = {
   inicio: 'Esta é a bolsa para retomar o Ensino Médio. Primeiro você paga cento e cinquenta reais pela ativação. Depois paga onze parcelas de setenta e quatro reais pelo curso.',
   jornada: 'Se você interrompeu o Ensino Fundamental ou o Ensino Médio, pode retomar seus estudos pela EJA. O GEB acompanha você durante a jornada.',
@@ -57,3 +50,81 @@ document.querySelectorAll('.audio-trigger').forEach(function (button) {
   });
 });
 window.addEventListener('pagehide', closeExplanation);
+
+(function () {
+  const endpoint = 'https://script.google.com/macros/s/AKfycbznm7CIktnJevloFZiKvJAicrDjuqiA0VTqzGWRFUswqXRh2EQE9UfvlgBpLdsM10g/exec';
+  const dialog = document.getElementById('lead-dialog');
+  const form = document.getElementById('lead-form');
+  const status = form.querySelector('.lead-status');
+  const submit = form.querySelector('button[type="submit"]');
+  const skip = dialog.querySelector('.lead-skip');
+  const close = dialog.querySelector('.lead-close');
+  let destination = skip.href;
+  let placement = '';
+  let busy = false;
+  function track(event) {
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({event:event, offer:'nexus_eja_ensino_medio', placement:placement});
+  }
+  function goToCheckout() {
+    track('eja_checkout_click');
+    window.location.assign(destination);
+  }
+  function setBusy(value) {
+    busy = value;
+    submit.disabled = value;
+    close.disabled = value;
+    skip.setAttribute('aria-disabled', String(value));
+  }
+  document.querySelectorAll('[data-buy]').forEach(function (link) {
+    link.addEventListener('click', function (event) {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || typeof dialog.showModal !== 'function') return;
+      event.preventDefault();
+      destination = link.href;
+      placement = link.dataset.buy;
+      skip.href = destination;
+      status.textContent = '';
+      dialog.showModal();
+      track('eja_identificacao_aberta');
+    });
+  });
+  close.addEventListener('click', function () { if (!busy) dialog.close(); });
+  dialog.addEventListener('cancel', function (event) { if (busy) event.preventDefault(); });
+  skip.addEventListener('click', function (event) {
+    event.preventDefault();
+    if (!busy) goToCheckout();
+  });
+  form.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    if (busy || !form.reportValidity()) return;
+    const data = new FormData(form);
+    const phone = String(data.get('whatsapp') || '').replace(/\D/g, '');
+    if (!/^(55)?[1-9]\d[2-9]\d{7,8}$/.test(phone)) {
+      status.textContent = 'Confira o WhatsApp com DDD.';
+      form.elements.whatsapp.focus();
+      return;
+    }
+    const body = new URLSearchParams({
+      nome:String(data.get('nome') || '').trim(),
+      whatsapp:phone,
+      consentimento:'sim',
+      campanha:(new URLSearchParams(window.location.search).get('utm_campaign') || '').slice(0,100)
+    });
+    setBusy(true);
+    status.textContent = 'Registrando seu contato…';
+    const controller = new AbortController();
+    const timeout = window.setTimeout(function () { controller.abort(); }, 15000);
+    try {
+      const response = await fetch(endpoint, {method:'POST', body:body, signal:controller.signal});
+      const result = await response.json();
+      if (!response.ok || !result.ok) throw new Error('Registro indisponível');
+      track('eja_contato_registrado');
+      goToCheckout();
+    } catch (error) {
+      status.textContent = 'Não foi possível confirmar o registro. Tente novamente ou continue sem informar seus dados.';
+    } finally {
+      window.clearTimeout(timeout);
+      setBusy(false);
+    }
+  });
+})();

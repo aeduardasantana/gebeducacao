@@ -154,5 +154,20 @@
 <div><a href="https://www.bolsamaisbrasil.com.br/termos-de-uso">Termos de uso do programa</a><br><a href="https://www.bolsamaisbrasil.com.br/privacidade-e-seguranca">Privacidade e segurança</a></div>
 </div></footer>
 <div class="mobile-buy"><div><b>R$ 74,00</b><small>11 parcelas + ativação</small></div><a class="buy" data-buy="mobile" href="https://www.embaixadoresdosaber.com.br/oferta/MTgxNTI3MDc=/MjYwMg==#buyBTN">GARANTIR BOLSA <span aria-hidden="true">→</span></a></div>
+
+<dialog id="lead-dialog" class="lead-dialog" aria-labelledby="lead-title" aria-describedby="lead-description">
+  <div class="lead-head"><h2 id="lead-title">Continue para sua bolsa</h2><button type="button" class="lead-close" aria-label="Fechar">×</button></div>
+  <p id="lead-description">Se quiser, informe seus dados para que o GEB Educação possa acompanhar sua solicitação. Você também pode seguir direto ao pagamento.</p>
+  <form id="lead-form">
+    <label for="lead-name">Seu nome</label>
+    <input id="lead-name" name="nome" autocomplete="name" maxlength="100" minlength="2" required>
+    <label for="lead-phone">WhatsApp com DDD</label>
+    <input id="lead-phone" name="whatsapp" type="tel" autocomplete="tel" inputmode="tel" placeholder="(62) 99999-9999" maxlength="20" required>
+    <label class="lead-consent"><input name="consentimento" type="checkbox" value="sim" required> <span>Autorizo o GEB Educação a usar meu nome e WhatsApp para acompanhar minha solicitação de bolsa.</span></label>
+    <button type="submit" class="buy lead-submit">CONTINUAR PARA PAGAMENTO <span aria-hidden="true">→</span></button>
+    <p class="lead-status" role="status" aria-live="polite"></p>
+  </form>
+  <a class="lead-skip" href="https://www.embaixadoresdosaber.com.br/oferta/MTgxNTI3MDc=/MjYwMg==#buyBTN">Continuar sem informar meus dados</a>
+</dialog>
 </body>
 </html>
