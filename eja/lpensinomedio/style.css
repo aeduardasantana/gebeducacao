@@ -59,3 +59,5 @@ footer{background:#211b17;color:#fff2e5;border-color:#45372c}footer a{color:#ffb
 .lead-skip{display:block;text-align:center;margin-top:14px;font-size:14px;font-weight:600}
 .lead-dialog :focus-visible{outline:3px solid #a74300;outline-offset:2px}
 .lead-dialog button:disabled{opacity:.65;cursor:wait}
+
+.lead-dialog .lead-notice{font-size:12px;line-height:1.4;margin:2px 0 5px;color:var(--muted)}

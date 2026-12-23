@@ -53,65 +53,59 @@ window.addEventListener('pagehide', closeExplanation);
 
 (function () {
   const endpoint = 'https://script.google.com/macros/s/AKfycbznm7CIktnJevloFZiKvJAicrDjuqiA0VTqzGWRFUswqXRh2EQE9UfvlgBpLdsM10g/exec';
+  const checkout = 'https://www.embaixadoresdosaber.com.br/oferta/MTgxNTI3MDc=/MjYwMg==#buyBTN';
   const dialog = document.getElementById('lead-dialog');
   const form = document.getElementById('lead-form');
   const status = form.querySelector('.lead-status');
   const submit = form.querySelector('button[type="submit"]');
-  const skip = dialog.querySelector('.lead-skip');
   const close = dialog.querySelector('.lead-close');
-  let destination = skip.href;
   let placement = '';
   let busy = false;
+  let opener = null;
   function track(event) {
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({event:event, offer:'nexus_eja_ensino_medio', placement:placement});
-  }
-  function goToCheckout() {
-    track('eja_checkout_click');
-    window.location.assign(destination);
   }
   function setBusy(value) {
     busy = value;
     submit.disabled = value;
     close.disabled = value;
-    skip.setAttribute('aria-disabled', String(value));
   }
   document.querySelectorAll('[data-buy]').forEach(function (link) {
     link.addEventListener('click', function (event) {
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || typeof dialog.showModal !== 'function') return;
       event.preventDefault();
-      destination = link.href;
       placement = link.dataset.buy;
-      skip.href = destination;
+      opener = link;
       status.textContent = '';
       dialog.showModal();
-      track('eja_identificacao_aberta');
+      form.elements.nome.focus();
     });
   });
   close.addEventListener('click', function () { if (!busy) dialog.close(); });
   dialog.addEventListener('cancel', function (event) { if (busy) event.preventDefault(); });
-  skip.addEventListener('click', function (event) {
-    event.preventDefault();
-    if (!busy) goToCheckout();
-  });
+  dialog.addEventListener('close', function () { if (opener) opener.focus(); });
   form.addEventListener('submit', async function (event) {
     event.preventDefault();
     if (busy || !form.reportValidity()) return;
     const data = new FormData(form);
+    const name = String(data.get('nome') || '').trim();
     const phone = String(data.get('whatsapp') || '').replace(/\D/g, '');
+    if (name.length < 2) {
+      status.textContent = 'Informe seu nome.';
+      form.elements.nome.focus();
+      return;
+    }
     if (!/^(55)?[1-9]\d[2-9]\d{7,8}$/.test(phone)) {
       status.textContent = 'Confira o WhatsApp com DDD.';
       form.elements.whatsapp.focus();
       return;
     }
     const body = new URLSearchParams({
-      nome:String(data.get('nome') || '').trim(),
-      whatsapp:phone,
-      consentimento:'sim',
+      nome:name, whatsapp:phone, consentimento:'sim',
       campanha:(new URLSearchParams(window.location.search).get('utm_campaign') || '').slice(0,100)
     });
     setBusy(true);
-    status.textContent = 'Registrando seu contato…';
+    status.textContent = 'Registrando…';
     const controller = new AbortController();
     const timeout = window.setTimeout(function () { controller.abort(); }, 15000);
     try {
@@ -119,9 +113,10 @@ window.addEventListener('pagehide', closeExplanation);
       const result = await response.json();
       if (!response.ok || !result.ok) throw new Error('Registro indisponível');
       track('eja_contato_registrado');
-      goToCheckout();
+      track('eja_checkout_click');
+      window.location.assign(checkout);
     } catch (error) {
-      status.textContent = 'Não foi possível confirmar o registro. Tente novamente ou continue sem informar seus dados.';
+      status.textContent = 'Não foi possível registrar. Tente novamente.';
     } finally {
       window.clearTimeout(timeout);
       setBusy(false);
