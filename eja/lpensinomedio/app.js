@@ -10,7 +10,7 @@ const explanations = {
   jornada: 'Se você interrompeu o Ensino Fundamental ou o Ensino Médio, pode retomar seus estudos pela EJA. O GEB acompanha você durante a jornada.',
   estudo: 'Você tem acesso a todo o conteúdo do primeiro, segundo e terceiro ano pelo celular ou computador. O prazo informado vai de seis a doze meses, conforme seu ritmo de estudo.',
   beneficios: 'Concluir o Ensino Médio pode ajudar você a atender requisitos de trabalho, concursos e graduação. Cada oportunidade tem seus próprios requisitos.',
-  passos: 'Abra o formulário da bolsa, preencha seus dados e pague a ativação. Depois acompanhe as orientações por e-mail para matrícula, documentos e estudos.',
+  passos: 'Abra o formulário da bolsa, preencha seus dados e pague a adesão. Você receberá por e-mail o documento que comprova a adesão. A equipe enviará os dados de acesso ao conteúdo para o mesmo e-mail em até sete dias úteis.',
   valores: 'A ativação custa cento e cinquenta reais. Você pode pagar por Pix, boleto ou cartão. No cartão, pode parcelar em até doze vezes de quinze reais e quarenta e nove centavos. Depois são onze parcelas de setenta e quatro reais do curso.',
   geb: 'O GEB acompanha você durante a jornada e ajuda com orientações. A Nexus é responsável pela plataforma, pelo suporte acadêmico e pela certificação.',
   duvidas: 'Abra uma pergunta para ver a resposta. Você pode saber mais sobre documentos, prazo, matrícula e carteirinha de estudante.',
@@ -46,7 +46,8 @@ document.querySelectorAll('.audio-trigger').forEach(function (button) {
     currentPanel = panel;
     button.setAttribute('aria-expanded','true');
     if ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) {
-      const speech = new SpeechSynthesisUtterance(text.textContent);
+      const spokenText = text.textContent.replace(/\bEJA\b/gi, 'Eja, Educação de Jovens e Adultos');
+      const speech = new SpeechSynthesisUtterance(spokenText);
       speech.lang = 'pt-BR';
       speech.rate = 0.9;
       window.speechSynthesis.speak(speech);

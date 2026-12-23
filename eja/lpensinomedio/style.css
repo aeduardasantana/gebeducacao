@@ -36,3 +36,9 @@ footer{background:#211b17;color:#fff2e5;border-color:#45372c}footer a{color:#ffb
 .audio-panel p{margin:0 0 8px!important}
 .audio-panel button{border:1px solid #a36c3d;border-radius:7px;background:white;color:#713300;padding:6px 10px;cursor:pointer;font:inherit}
 @media(max-width:650px){.audio-trigger{width:32px;height:32px}.heading-audio{gap:7px}}
+
+/* Painéis de áudio em fundos claros e escuros */
+.audio-panel{color:#39281b;text-align:left}
+.audio-panel p,.dark .audio-panel p,.closing .audio-panel p{color:#39281b!important;max-width:none;margin:0 0 10px!important;text-align:left}
+.closing .audio-panel{margin:0 auto 18px;text-align:left}
+.audio-panel button{display:inline-block}
