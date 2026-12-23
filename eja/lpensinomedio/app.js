@@ -117,7 +117,12 @@ window.addEventListener('pagehide', closeExplanation);
       if (!response.ok || !result.ok) throw new Error('Registro indisponível');
       track('eja_contato_registrado');
       track('eja_checkout_click');
-      window.location.assign(checkout);
+      try {
+        sessionStorage.setItem('eja_payment_handoff', String(Date.now()));
+        window.location.assign('./confirmacao/');
+      } catch (error) {
+        window.location.assign(checkout);
+      }
     } catch (error) {
       status.textContent = 'Não foi possível registrar. Tente novamente.';
     } finally {
