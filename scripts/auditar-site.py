@@ -48,7 +48,10 @@ def audit():
             require(all(t in js for t in ("pdfFromJPEG","image/png","navigator.clipboard","5562984443855")), "Exportações e compartilhamento")
         elif url == BASE + "/eja/lpensinomedio/":
             checkout="https://www.embaixadoresdosaber.com.br/oferta/MTgxNTI3MDc=/MjYwMg==#buyBTN"
-            require(sum(a.get("href")==checkout for a in p.attrs("a"))>=4, "Checkout EJA")
+            require(sum("data-buy" in a and a.get("href")=="#lead-dialog" for a in p.attrs("a"))>=4, "Identificação EJA")
+            require('id="lead-dialog"' in html and html.count(" required")>=2 and "lead-skip" not in html, "Campos obrigatórios EJA")
+            js=(path.parent/"app.js").read_text(encoding="utf-8")
+            require(checkout in js and "await fetch(endpoint" in js and "window.location.assign(checkout)" in js, "Checkout após registro EJA")
             require((path.parent/"style.css").is_file() and (path.parent/"app.js").is_file() and (path.parent/"assets/estudante.webp").is_file(), "Arquivos da LP EJA")
             require("11 parcelas" in html and "R$ 150,00" in html, "Condições EJA")
         else:
