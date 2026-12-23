@@ -10,3 +10,32 @@ document.querySelectorAll('[data-buy]').forEach(function (link) {
     });
   });
 });
+
+// Explicações em linguagem simples, com leitura opcional pelo navegador.
+let activeExplanation = null;
+function stopExplanation() {
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  if (activeExplanation) activeExplanation.textContent = '';
+  activeExplanation = null;
+}
+document.querySelectorAll('.explain').forEach(function (panel) {
+  const status = panel.querySelector('.audio-status');
+  panel.querySelector('.listen').addEventListener('click', function () {
+    stopExplanation();
+    if (!('speechSynthesis' in window) || !('SpeechSynthesisUtterance' in window)) {
+      status.textContent = 'Áudio indisponível neste navegador. A explicação está acima.';
+      return;
+    }
+    const speech = new SpeechSynthesisUtterance(panel.querySelector('.explain-text').textContent);
+    speech.lang = 'pt-BR';
+    speech.rate = 0.9;
+    activeExplanation = status;
+    status.textContent = 'Reproduzindo explicação.';
+    speech.onend = function () { if (activeExplanation === status) { status.textContent = ''; activeExplanation = null; } };
+    speech.onerror = function () { if (activeExplanation === status) { status.textContent = 'Não foi possível reproduzir o áudio.'; activeExplanation = null; } };
+    window.speechSynthesis.speak(speech);
+  });
+  panel.querySelector('.stop-audio').addEventListener('click', stopExplanation);
+  panel.addEventListener('toggle', function () { if (!panel.open && activeExplanation === status) stopExplanation(); });
+});
+window.addEventListener('pagehide', stopExplanation);

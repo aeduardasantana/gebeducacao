@@ -31,6 +31,7 @@ def audit():
         path=ROOT/urlsplit(url).path.lstrip("/")/"index.html"
         require(path.is_file(), f"Rota inexistente: {url}")
         html=path.read_text(encoding="utf-8"); p=Page(html)
+        require("vlibras" in html.lower(), f"VLibras ausente: {url}")
         require(len(p.attrs("h1"))==1, f"H1: {url}")
         require([a.get("href") for a in p.attrs("link") if a.get("rel")=="canonical"]==[url], f"Canonical: {url}")
         require(not any("noindex" in a.get("content","").lower() for a in p.attrs("meta") if a.get("name")=="robots"), f"Noindex: {url}")
