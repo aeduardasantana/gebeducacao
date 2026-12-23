@@ -45,6 +45,11 @@ def audit():
             require((path.parent/"eduarda.jpg").is_file(), "Arquivo da foto")
             js=(path.parent/"materiais.js").read_text(encoding="utf-8")
             require(all(t in js for t in ("pdfFromJPEG","image/png","navigator.clipboard","5562984443855")), "Exportações e compartilhamento")
+        elif url == BASE + "/eja/lpensinomedio/":
+            checkout="https://www.embaixadoresdosaber.com.br/oferta/MTgxNTI3MDc=/MjYwMg==#buyBTN"
+            require(sum(a.get("href")==checkout for a in p.attrs("a"))>=4, "Checkout EJA")
+            require((path.parent/"style.css").is_file() and (path.parent/"app.js").is_file() and (path.parent/"assets/estudante.webp").is_file(), "Arquivos da LP EJA")
+            require("11 parcelas" in html and "R$ 150,00" in html, "Condições EJA")
         else:
             require(any(urljoin(url,a.get("href",""))==SPECIAL for a in p.attrs("a")), f"Link Educação Especial: {url}")
             require(any("data-menu-button" in a for a in p.attrs("button")), f"Menu: {url}")
