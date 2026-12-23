@@ -65,6 +65,9 @@ window.addEventListener('pagehide', closeExplanation);
   function track(event) {
     window.dataLayer = window.dataLayer || [];
     window.dataLayer.push({event:event, offer:'nexus_eja_ensino_medio', placement:placement});
+    if (typeof window.gtag === 'function' && ['eja_contato_registrado','eja_checkout_click'].includes(event)) {
+      window.gtag('event', event, {send_to:'G-8XHMJDE2M3', offer:'nexus_eja_ensino_medio', placement:placement, transport_type:'beacon'});
+    }
   }
   function setBusy(value) {
     busy = value;
